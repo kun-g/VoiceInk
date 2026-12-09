@@ -6,6 +6,33 @@
 - Xcode with Swift 6.2 or later and Command Line Tools
 - Git
 
+## Build without whisper.cpp
+
+The `VoiceInk-NoWhisper` scheme builds the app without cloning or compiling whisper.cpp. Clone and build:
+
+```bash
+git clone https://github.com/kun-g/VoiceInk.git
+cd VoiceInk
+xcodebuild -project VoiceInk.xcodeproj -scheme VoiceInk-NoWhisper \
+  -derivedDataPath .nowhisper-build \
+  -skipPackagePluginValidation -skipMacroValidation build
+open .nowhisper-build/Build/Products/NoWhisper/VoiceInk.app
+```
+
+`make nowhisper` runs the same build and copies `VoiceInk.app` to `~/Downloads`. In Xcode, select the `VoiceInk-NoWhisper` scheme and press Run.
+
+The scheme builds the `VoiceInk NoWhisper` app target, which compiles the same sources as `VoiceInk` but does not reference `whisper.xcframework`. It uses the `NoWhisper` build configuration: Release settings, ad-hoc signing for the app and its XPC service (no Apple Developer certificate), `VoiceInk.local.entitlements`, and the Swift flags `LOCAL_BUILD` and `NO_WHISPER`. The `VoiceInk` scheme and target are unchanged and still need `make whisper`.
+
+When a new Swift package product is added to the `VoiceInk` target, add it to `VoiceInk NoWhisper` too.
+
+What changes in this build:
+
+- Local Whisper models (Tiny through Large v3 Turbo), the Import Whisper Model row, and the Whisper Prompt setting are hidden.
+- Cloud transcription, custom OpenAI-compatible endpoints, Parakeet and the other FluidAudio models, transcribe.cpp models, and Apple Speech stay available.
+- Like `make local`: no iCloud dictionary sync and no automatic updates, and macOS may ask for permissions again after each rebuild.
+
+The first build resolves Swift packages from GitHub, so it needs network access.
+
 ## Local Build
 
 ```bash
@@ -36,6 +63,7 @@ Local builds do not include iCloud dictionary sync or automatic updates. Ad-hoc 
 ## Other Commands
 
 - `make check` — verify required tools
+- `make nowhisper` — build without whisper.cpp and copy `VoiceInk.app` to `~/Downloads`
 - `make whisper` — prepare `whisper.xcframework`
 - `make build` — build the standard Debug configuration
 - `make dev` — build and launch `VoiceInk Dev.app`

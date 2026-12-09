@@ -260,6 +260,11 @@ enum TranscriptionModelRegistry {
             ),
         ]
 
-        return nonCloudModels
+        #if NO_WHISPER
+            // whisper.cpp is not linked in this build; offer no local Whisper models.
+            return nonCloudModels.filter { $0.provider != .whisper }
+        #else
+            return nonCloudModels
+        #endif
     }()
 }

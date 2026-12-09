@@ -294,7 +294,9 @@ struct ModelManagementView: View {
                     }
                 }
 
-                if section.id == ModelCatalogSection.localTranscriptionID && section.isExpandable && showsAllLocalModels {
+                if section.id == ModelCatalogSection.localTranscriptionID && section.isExpandable && showsAllLocalModels
+                    && BuildFeatures.isWhisperAvailable
+                {
                     Divider()
                         .opacity(0.6)
                     importRow

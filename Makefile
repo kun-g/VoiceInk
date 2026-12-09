@@ -6,7 +6,7 @@ LOCAL_DERIVED_DATA := $(CURDIR)/.local-build
 LOCAL_CODESIGN_IDENTITY ?=
 RUN_APP_NAME ?= VoiceInk
 
-.PHONY: all clean whisper setup build local check healthcheck help dev run release release-setup
+.PHONY: all clean whisper setup build local nowhisper check healthcheck help dev run release release-setup
 
 # Default target
 all: check build
@@ -102,6 +102,20 @@ local: check setup
 		exit 1; \
 	fi
 
+# Build without whisper.cpp: no clone, no whisper.xcframework, ad-hoc signed.
+NOWHISPER_DERIVED_DATA := $(CURDIR)/.nowhisper-build
+nowhisper: check
+	xcodebuild -project VoiceInk.xcodeproj -scheme VoiceInk-NoWhisper \
+		-derivedDataPath "$(NOWHISPER_DERIVED_DATA)" \
+		-skipPackagePluginValidation \
+		-skipMacroValidation \
+		build
+	@APP_PATH="$(NOWHISPER_DERIVED_DATA)/Build/Products/NoWhisper/VoiceInk.app" && \
+	rm -rf "$$HOME/Downloads/VoiceInk.app" && \
+	ditto "$$APP_PATH" "$$HOME/Downloads/VoiceInk.app" && \
+	xattr -cr "$$HOME/Downloads/VoiceInk.app" && \
+	echo "Build complete! App saved to: ~/Downloads/VoiceInk.app (without local Whisper models)"
+
 # Run application
 run:
 	@if [ -d "$$HOME/Downloads/$(RUN_APP_NAME).app" ]; then \
@@ -146,6 +160,7 @@ help:
 	@echo "  build              Build the VoiceInk Xcode project"
 	@echo "  local              Build locally with stable signing when available"
 	@echo "    LOCAL_CODESIGN_IDENTITY=<SHA or name> overrides automatic Apple Development detection"
+	@echo "  nowhisper          Build without whisper.cpp (no local Whisper models), ad-hoc signed"
 	@echo "  run                Launch the built VoiceInk app"
 	@echo "  dev                Build and run the app (for development)"
 	@echo "  release            Build DMG and Appcast using release-notes/<version>.html"

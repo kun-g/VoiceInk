@@ -1,6 +1,10 @@
 import Foundation
 import os
 
+// The NoWhisper configuration (scheme VoiceInk-NoWhisper) builds without whisper.cpp:
+// it defines NO_WHISPER, does not link whisper.xcframework, and uses the stub at the end of this file.
+#if !NO_WHISPER
+
 #if canImport(whisper)
     import whisper
 #else
@@ -200,3 +204,25 @@ actor WhisperContext {
 fileprivate func cpuCount() -> Int {
     ProcessInfo.processInfo.processorCount
 }
+
+#else
+
+/// Stand-in used when whisper.cpp is not part of the build. Local Whisper models are hidden in
+/// this configuration, so loading one is never expected; if it happens, it fails like a bad model file.
+actor WhisperContext {
+    func transcribe(samples: [Float], request: TranscriptionRequestContext) throws -> String {
+        throw VoiceInkEngineError.whisperCoreFailed
+    }
+
+    static func createContext(path: String) async throws -> WhisperContext {
+        throw VoiceInkEngineError.modelLoadFailed
+    }
+
+    func releaseResources() {}
+
+    func setPrompt(_ prompt: String?) {}
+
+    func setLanguage(_ language: String?) {}
+}
+
+#endif

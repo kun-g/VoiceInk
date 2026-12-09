@@ -132,12 +132,14 @@ class TranscriptionModelManager: ObservableObject {
             ?? UserDefaults.standard.string(forKey: "CurrentTranscriptionModel")
         var models = TranscriptionModelRegistry.models
 
-        for whisperModel in whisperModelManager?.availableModels ?? [] {
-            if !models.contains(where: { $0.name == whisperModel.name }) {
-                let importedModel = ImportedWhisperModel(fileBaseName: whisperModel.name)
-                models.append(importedModel)
+        #if !NO_WHISPER
+            for whisperModel in whisperModelManager?.availableModels ?? [] {
+                if !models.contains(where: { $0.name == whisperModel.name }) {
+                    let importedModel = ImportedWhisperModel(fileBaseName: whisperModel.name)
+                    models.append(importedModel)
+                }
             }
-        }
+        #endif
 
         allAvailableModels = models
 

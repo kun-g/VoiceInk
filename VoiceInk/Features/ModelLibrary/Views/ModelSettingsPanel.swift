@@ -109,7 +109,9 @@ private struct TranscriptionModelSettingsView: View {
 
     var body: some View {
         SettingsPanelContent {
-            WhisperPromptSettingsSection(whisperPrompt: whisperModelManager.whisperPrompt)
+            #if !NO_WHISPER
+                WhisperPromptSettingsSection(whisperPrompt: whisperModelManager.whisperPrompt)
+            #endif
 
             FillerWordsSettingsSection()
 

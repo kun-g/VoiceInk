@@ -229,10 +229,13 @@ enum AppSearchIndex {
         let modelSettings = String(localized: "Model Settings")
         let transcription: AppSearchDestination = .modelSettings(.transcription)
         let enhancement: AppSearchDestination = .modelSettings(.enhancement)
+        let whisperEntries: [Entry] = BuildFeatures.isWhisperAvailable
+            ? [Entry(String(localized: "Whisper Prompt"), modelSettings, .models, "prompt vocabulary hint whisper language", destination: transcription, anchor: .whisperPrompt)]
+            : []
         return [
             Entry(String(localized: "Remove Filler Words"), modelSettings, .models, "filler word removal um uh like erm", destination: transcription, anchor: .fillerWords),
             Entry(String(localized: "Add Filler Word"), modelSettings, .models, "filler word removal um uh", destination: transcription, anchor: .fillerWords),
-            Entry(String(localized: "Whisper Prompt"), modelSettings, .models, "prompt vocabulary hint whisper language", destination: transcription, anchor: .whisperPrompt),
+        ] + whisperEntries + [
             Entry(String(localized: "Add Space After Paste"), modelSettings, .models, "space trailing paste", destination: transcription, anchor: .addSpaceAfterPaste),
             Entry(String(localized: "Voice Activity Detection (VAD)"), modelSettings, .models, "vad silence voice detection", destination: transcription, anchor: .voiceActivityDetection),
             Entry(String(localized: "Prewarm model (Experimental)"), modelSettings, .models, "prewarm wake sleep load faster", destination: transcription, anchor: .prewarmModel),
